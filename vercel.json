@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node app/server.js --build",
+  "outputDirectory": "dist"
+}

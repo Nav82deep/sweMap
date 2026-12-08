@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Roadmap</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%23ffe45c' stroke='%23141414' stroke-width='2.5'/%3E%3Cpath d='M8 23c5 0 4-8 9-8s4 6 7-6' fill='none' stroke='%23141414' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- Display font. Offline, the system font stands in. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fbf6ec; --dots: #e4d9c4; --card: #fff; --ink: #141414; --ink-2: #57514a;
+  --hi: #ffe45c; --sticky: #fff3a8; --right: #c8f5cf; --wrong: #ffc9c9;
+  --link: #1f55d6; --err: #c0262d;
+  --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --stripes: repeating-linear-gradient(-45deg, rgb(20 20 20 / .16) 0 5px, transparent 5px 11px);
+  /* Phase colours, in fixed order. Every use sits inside an ink outline, next to the phase's name. */
+  --p1: #6ec5ff; --p2: #ffb36b; --p3: #7be0b4; --p4: #ffe45c; --p5: #ff9ccf; --p6: #c3f06d; --p7: #c2b0ff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 100px; }
+body { margin: 0; color: var(--ink); font: 400 15.5px/1.6 var(--sans);
+  background: var(--paper) radial-gradient(circle at 1px 1px, var(--dots) 1.3px, transparent 0) 0 0 / 22px 22px; }
+::selection { background: var(--hi); }
+a { color: var(--link); }
+code, pre { font-family: var(--mono); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+h1, h2, h3 { letter-spacing: -.02em; }
+
+/* Shared pieces */
+.card { border: 2px solid var(--ink); border-radius: 18px; background: var(--card); box-shadow: 5px 5px 0 var(--ink); }
+.lift { transition: transform .12s ease, box-shadow .12s ease; }
+.lift:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+.lift:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.tag { display: inline-flex; align-items: center; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); font: 600 12px/1.5 var(--mono); }
+.hl { padding: 0 .06em; background: linear-gradient(transparent 56%, var(--hi) 56% 90%, transparent 90%); }
+.mini { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 11px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink); font: 700 12px/1.5 var(--mono); text-decoration: none; cursor: pointer; }
+.mini:hover { background: var(--hi); }
+.sticker { padding: 1px 8px; border: 2px solid var(--ink); border-radius: 7px; font: 700 11px/1.5 var(--mono); text-transform: uppercase; white-space: nowrap; }
+.sticker.notes { background: var(--sticky); transform: rotate(-3deg); }
+.sticker.done { background: var(--ink); color: var(--hi); transform: rotate(4deg); }
+.num { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 50%; background: var(--c); font: 700 12px/1 var(--mono); }
+
+/* Meter: ink-outlined track, striped fill in the phase colour */
+.bar { height: 16px; overflow: hidden; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); }
+.bar > i { display: block; height: 100%; background: var(--stripes), var(--c, var(--hi)); box-shadow: inset -2px 0 0 var(--ink); transition: width .35s ease; }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 18px; padding: 12px clamp(16px, 4vw, 40px); border-bottom: 2px solid var(--ink); background: var(--paper); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font: 800 19px/1 var(--sans); letter-spacing: -.02em; text-decoration: none; }
+.logo { width: 34px; height: 34px; transform: rotate(-8deg); transition: transform .2s; }
+.brand:hover .logo { transform: rotate(8deg) scale(1.06); }
+.tabs { display: flex; gap: 8px; }
+.tabs a { padding: 5px 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); font: 700 14px/1.3 var(--sans); text-decoration: none; }
+.tabs a:hover { background: color-mix(in srgb, var(--hi) 40%, #fff); }
+.tabs a.on { background: var(--hi); }
+.overall { display: flex; align-items: center; gap: 10px; margin-left: auto; font: 600 12.5px var(--mono); white-space: nowrap; }
+.overall .bar { width: 110px; height: 14px; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 40px) 110px; }
+.lede { max-width: 640px; margin: 0 0 26px; color: var(--ink-2); font-size: 17.5px; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 32px; align-items: center; }
+.hero h1, .page-head h1 { margin: 16px 0 14px; font: 800 clamp(40px, 5.8vw, 68px)/.98 var(--sans); letter-spacing: -.04em; }
+.stats { display: flex; flex-wrap: wrap; gap: 14px; }
+.stat { min-width: 150px; padding: 10px 18px 12px; }
+.stat:nth-child(1) { transform: rotate(-1.6deg); }
+.stat:nth-child(2) { transform: rotate(1.2deg); }
+.stat:nth-child(3) { transform: rotate(-.8deg); }
+.stat span { display: block; color: var(--ink-2); font: 600 11.5px/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.stat b { display: block; font: 800 42px/1.05 var(--sans); letter-spacing: -.03em; }
+.stat b small { color: var(--ink-2); font-size: 18px; }
+.map { display: block; width: 100%; max-width: 440px; height: auto; margin-left: auto; overflow: visible; }
+.map text { fill: var(--ink); font: 800 13px var(--sans); }
+.map .you { font: 700 12px var(--mono); }
+.pin { animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+.journey { margin-top: 44px; }
+.segbar { display: flex; height: 26px; overflow: hidden; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); box-shadow: 4px 4px 0 var(--ink); }
+.segbar span { min-width: 10px; border-right: 2px solid var(--ink); background: color-mix(in srgb, var(--c) 35%, #fff); }
+.segbar span:last-child { border-right: 0; }
+.segbar i { display: block; height: 100%; background: var(--stripes), var(--c); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 7px; padding: 2px 12px 2px 5px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); font: 600 13px/1.6 var(--sans); }
+.legend li::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; background: var(--c); }
+.manual { margin-top: 26px; border-style: dashed; background: rgb(255 255 255 / .75); box-shadow: none; }
+.manual summary { padding: 14px 20px; font: 700 16px var(--sans); list-style: none; cursor: pointer; }
+.manual summary::-webkit-details-marker { display: none; }
+.manual summary::before { content: "+"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border: 2px solid var(--ink); border-radius: 7px; background: var(--hi); font: 800 15px/1 var(--mono); }
+.manual[open] summary::before { content: "−"; }
+.manual .md { padding: 0 24px 22px; }
+
+.path { position: relative; margin: 60px 0 0; padding: 0; list-style: none; }
+.path::before { content: ""; position: absolute; top: 40px; bottom: 80px; left: 29px; border-left: 4px dashed var(--ink); }
+.phase { position: relative; margin-bottom: 32px; padding-left: 86px; }
+.node { position: absolute; top: 14px; left: 0; display: grid; place-items: center; width: 62px; height: 62px; border: 2px solid var(--ink); border-radius: 50%; background: var(--c);
+  box-shadow: 3px 3px 0 var(--ink); font: 800 25px/1 var(--sans); transform: rotate(-8deg); }
+.node.done { background: var(--ink); color: var(--c); }
+.phase-card { overflow: hidden; }
+.band { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 20px; border-bottom: 2px solid var(--ink); background: var(--c); }
+.band h2 { margin: 6px 0 0; font: 800 clamp(22px, 2.6vw, 29px)/1.1 var(--sans); }
+.pct { flex: none; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); box-shadow: 2px 2px 0 var(--ink); font: 800 17px/1.2 var(--sans); transform: rotate(3deg); }
+.phase-body { padding: 16px 20px 20px; }
+.phase-body > p { margin: 0 0 14px; color: var(--ink-2); }
+.topics { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.topics a { --v: 0; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 9px; border: 2px solid var(--ink); border-radius: 14px; color: var(--ink); box-shadow: 2px 2px 0 var(--ink); text-decoration: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 45%, #fff) calc(var(--v) * 1%), var(--card) 0); transition: transform .12s, box-shadow .12s; }
+.topics a:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+.tt { flex: 1; font-weight: 600; }
+.tf { color: var(--ink-2); font: 600 12.5px var(--mono); white-space: nowrap; }
+
+/* Topic */
+.crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; font: 600 13px var(--mono); }
+.crumbs a { color: var(--ink); }
+.topic-head { padding: 24px 28px 22px; background: var(--c); }
+.topic-head .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.topic-head h1 { margin: 14px 0; font: 800 clamp(32px, 4.4vw, 52px)/1.02 var(--sans); letter-spacing: -.035em; }
+.intro { max-width: 760px; margin-bottom: 16px; }
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.progress .bar { flex: 1; min-width: 160px; max-width: 460px; }
+.progress .bar > i { background: repeating-linear-gradient(-45deg, rgb(255 255 255 / .2) 0 5px, transparent 5px 11px), var(--ink); }
+.progress > span { font: 600 13px var(--mono); }
+.siblings { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.siblings a { padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 13.5px/1.4 var(--sans); text-decoration: none; }
+.siblings a:hover { background: var(--hi); }
+.siblings a.on { background: var(--ink); color: #fff; }
+.topic-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 410px); gap: 30px; align-items: start; margin-top: 38px; }
+.sections { display: grid; gap: 38px; }
+/* Wide code scrolls inside its card instead of stretching the layout */
+.sections, .qs, .opts, .topics { grid-template-columns: minmax(0, 1fr); }
+.sec { position: relative; padding: 28px 22px 16px; }
+.sec > h2 { position: absolute; top: -17px; left: 18px; margin: 0; padding: 3px 13px; border: 2px solid var(--ink); border-radius: 999px; background: var(--c); box-shadow: 2px 2px 0 var(--ink);
+  font: 700 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.sec.res > h2 { background: var(--card); }
+.sec.quiz > h2 { background: var(--hi); }
+.sec.goal { border-style: dashed; background: color-mix(in srgb, var(--c) 28%, #fff); }
+.sec.goal > h2 { background: var(--ink); color: #fff; }
+
+/* Notes: a sticky note taped to the page */
+.notes { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 120px); padding: 24px 18px 14px; border: 2px solid var(--ink); border-radius: 6px 6px 20px 6px;
+  background: var(--sticky); box-shadow: 5px 5px 0 var(--ink); transform: rotate(.8deg); transition: transform .2s ease, box-shadow .2s ease; }
+.notes:focus-within { box-shadow: 8px 8px 0 var(--ink); transform: none; }
+.notes::before { content: ""; position: absolute; top: -14px; left: 50%; width: 100px; height: 26px; border: 1.5px solid rgb(20 20 20 / .25); background: rgb(255 255 255 / .6); transform: translateX(-50%) rotate(-3deg); }
+.notes-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.notes-head h2 { margin: 0; font: 800 24px/1 var(--sans); }
+.seg { display: inline-flex; gap: 4px; }
+.seg button { padding: 1px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: 700 12px/1.5 var(--mono); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sticky); }
+.status { margin-left: auto; color: var(--ink-2); font: 600 11.5px var(--mono); }
+.status.err { color: var(--err); }
+.notes textarea { flex: 1; width: 100%; min-height: 46vh; padding: 0 4px; resize: vertical; border: 0; outline: 0; color: var(--ink); font: 500 15px/28px var(--sans);
+  background: repeating-linear-gradient(transparent 0 27px, rgb(20 20 20 / .14) 27px 28px); background-attachment: local; }
+.preview { flex: 1; min-height: 46vh; overflow: auto; }
+.file { color: var(--ink-2); font: 500 11.5px var(--mono); overflow-wrap: anywhere; }
+
+/* Quiz */
+.quiz-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 6px; color: var(--ink-2); font: 600 12.5px var(--mono); }
+.qs { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; counter-reset: q; }
+.q { padding-top: 16px; border-top: 2px dashed rgb(20 20 20 / .22); counter-increment: q; }
+.q:first-child { padding-top: 6px; border-top: 0; }
+.q-head { display: flex; gap: 10px; margin: 0 0 8px; font: 700 16px/1.45 var(--sans); }
+.q-head::before { content: counter(q); display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 8px; background: var(--hi); font: 700 12px/1 var(--mono); transform: rotate(-4deg); }
+.q-head code, .opt code { padding: .05em .32em; border: 1.5px solid rgb(20 20 20 / .2); border-radius: 5px; background: #fffdf7; font-size: .86em; }
+.opts { display: grid; gap: 8px; margin-top: 10px; }
+.opt { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink); font: 500 14.5px/1.5 var(--sans); text-align: left; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+.opt:hover:not(:disabled) { background: color-mix(in srgb, var(--c) 22%, #fff); box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+.opt > b { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 7px; font: 700 12px/1 var(--mono); }
+.opt > span { min-width: 0; overflow-wrap: anywhere; }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--right); }
+.opt.wrong { background: var(--wrong); }
+.opt .mark { margin-left: auto; font: 700 11.5px/1.9 var(--mono); font-style: normal; white-space: nowrap; }
+.answer { margin-top: 12px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: color-mix(in srgb, var(--hi) 30%, #fff); }
+.reveal { margin-top: 6px; }
+
+/* Pager */
+.pager { display: flex; justify-content: space-between; gap: 14px; margin-top: 44px; }
+.pager a { display: flex; flex-direction: column; gap: 2px; max-width: 48%; padding: 12px 18px; background: var(--c); color: var(--ink); font: 700 16px/1.3 var(--sans); text-decoration: none; }
+.pager a small { font: 600 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+.pager a.next { align-items: flex-end; margin-left: auto; text-align: right; }
+
+/* Revision */
+.search { width: 100%; max-width: 560px; padding: 12px 16px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); box-shadow: 4px 4px 0 var(--ink); color: var(--ink); font: 500 16px var(--sans); }
+.search:focus { outline: 0; box-shadow: 4px 4px 0 var(--ink), 0 0 0 5px var(--hi); }
+.count { margin: 14px 0 0; color: var(--ink-2); font: 600 12.5px var(--mono); }
+.rev-phase { margin-top: 44px; }
+#rev > .empty { margin-top: 30px; }
+.local { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; max-width: 640px; margin-top: 28px; padding: 10px 14px; border: 2px dashed var(--ink); border-radius: 14px;
+  background: rgb(255 255 255 / .75); font-size: 14px; }
+.local span { flex: 1 1 280px; }
+.rev-phase > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font: 800 22px var(--sans); }
+.rev-card { margin-bottom: 24px; overflow: hidden; }
+.rev-card .band h3 { margin: 0; font: 800 21px/1.2 var(--sans); }
+.rev-card > .md { padding: 16px 22px 20px; }
+.rev-card .md h1, .rev-card .md h2, .preview h1, .preview h2 { margin: 1.3em 0 .45em; color: var(--ink-2); font: 700 12px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+.empty { padding: 40px 24px; text-align: center; }
+.empty h2 { margin: 0 0 6px; font: 800 28px var(--sans); }
+.btn { display: inline-block; margin-top: 14px; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 999px; background: var(--hi); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); font: 700 15px var(--sans); text-decoration: none; }
+
+/* Rendered markdown */
+.md { overflow-wrap: anywhere; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h1, .md h2, .md h3, .md h4 { margin: 1.1em 0 .45em; line-height: 1.25; }
+.md h1 { font-size: 1.45em; }
+.md h2 { font-size: 1.22em; }
+.md h3 { font-size: 1.06em; }
+.md h4 { font-size: 1em; }
+.md p { margin: .6em 0; }
+.md ul, .md ol { margin: .5em 0; padding-left: 1.35em; }
+.md li { margin: .35em 0; }
+.md li::marker { color: var(--ink-2); }
+.md li.task { margin-left: -1.35em; list-style: none; }
+.md li.task > label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.md li.task > ul, .md li.task > ol { padding-left: calc(30px + 1.35em); }
+.md li.task input { flex: none; width: 20px; height: 20px; margin: .2em 0 0; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); cursor: pointer; transition: transform .1s;
+  -webkit-appearance: none; appearance: none; }
+.md li.task input:hover:not(:disabled) { transform: rotate(-8deg) scale(1.08); }
+.md li.task input:checked { background: var(--c, var(--hi)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23141414' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.md li.task input:disabled { cursor: default; opacity: .7; }
+.md li.task input:checked + span { color: var(--ink-2); text-decoration: line-through 2px color-mix(in srgb, var(--c, var(--hi)) 70%, var(--ink)); }
+.md code { padding: .08em .36em; border: 1.5px solid rgb(20 20 20 / .2); border-radius: 6px; background: #fffdf7; font-size: .86em; }
+.md pre { overflow: auto; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: #fffdf7; box-shadow: 3px 3px 0 var(--ink); font-size: .86em; line-height: 1.55; }
+.md pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+.md a { text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+.md blockquote { margin: .9em 0; padding: .5em 1em; border: 2px solid var(--ink); border-left-width: 8px; border-radius: 10px; background: color-mix(in srgb, var(--hi) 45%, #fff); }
+.md table { display: block; overflow-x: auto; width: 100%; margin: .9em 0; border-collapse: collapse; font-size: .93em; }
+.md th, .md td { padding: 6px 10px; border: 1.5px solid var(--ink); overflow-wrap: normal; text-align: left; vertical-align: top; }
+.md th { background: color-mix(in srgb, var(--c, var(--hi)) 35%, #fff); }
+.md hr { margin: 1.4em 0; border: 0; border-top: 2px dashed var(--ink); }
+
+#toast { position: fixed; bottom: 24px; left: 50%; z-index: 20; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--hi); color: var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  font: 600 14px var(--sans); opacity: 0; pointer-events: none; transform: translate(-50%, 16px) rotate(-1deg); transition: .2s; }
+#toast.show { opacity: 1; transform: translate(-50%, 0) rotate(-1deg); }
+
+@media (max-width: 1080px) { .topic-grid { grid-template-columns: minmax(0, 1fr); } .notes { position: relative; top: 0; max-height: none; transform: none; } }
+@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); } .map { max-width: 380px; margin: 0 auto; } }
+@media (max-width: 640px) {
+  #brand, .overall .bar, .overall .items { display: none; }
+  .phase { padding-left: 0; }
+  .node, .path::before { display: none; }
+  .stat { flex: 1 1 40%; min-width: 0; }
+  .band { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="#ffe45c" stroke="#141414" stroke-width="2.5"/><path d="M8 23c5 0 4-8 9-8s4 6 7-6" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="23" r="2.3" fill="#141414"/></svg>
+    <span id="brand">Roadmap</span>
+  </a>
+  <nav class="tabs" aria-label="Views">
+    <a href="#/" data-tab="roadmap">Roadmap</a>
+    <a href="#/revision" data-tab="revision">Revision</a>
+  </nav>
+  <div class="overall" id="overall"></div>
+</header>
+<main id="main"><p class="empty">Loading…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const $ = sel => document.querySelector(sel);
+const main = $('#main');
+let data = null;    // the roadmap from the server, plus fields derived in index()
+let current = null; // the topic on screen
+let pending = null; // a topic whose notes have unsaved edits
+let timer = 0;
+let chain = Promise.resolve();
+let quiz = [];      // the questions of the topic on screen
+let tally = { answered: 0, right: 0 };
+let hosted = false; // true on a static host: ticks and notes live in this browser, not in files
+
+/* ---------- Markdown: escape everything first, then render a small subset ---------- */
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const quote = s => String(s).replace(/"/g, '&quot;');
+// Relative links point at repository folders, which only resolve on GitHub: show them as plain text here.
+const link = (url, text) => /^(https?:|mailto:)/i.test(url)
+  ? `<a href="${quote(url)}" target="_blank" rel="noopener noreferrer">${text}</a>`
+  : text;
+
+function inline(src) {
+  const kept = [];
+  const keep = html => `\u0000${kept.push(html) - 1}\u0000`;
+  const restore = s => s.replace(/\u0000(\d+)\u0000/g, (_, i) => restore(kept[i]));
+  return restore(esc(src)
+    .replace(/`([^`]+)`/g, (_, code) => keep(`<code>${code}</code>`))
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, url) => keep(link(url, text)))
+    .replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, (_, url) => keep(link(url, url)))
+    .replace(/\bhttps?:\/\/[^\s<]*[^\s<.,:;!?)\]'"*_]/g, url => keep(link(url, url)))
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^\w*])\*(?!\s)(.+?)\*(?!\w)/g, '$1<em>$2</em>')
+    .replace(/(^|\W)_(?!\s)(.+?)_(?!\w)/g, '$1<em>$2</em>')
+    .replace(/~~(.+?)~~/g, '<del>$1</del>'));
+}
+
+// tasks: true makes checkboxes clickable; data-line is the box's line in the file, offset by where this text starts.
+function md(src, { offset = 0, tasks = false } = {}) {
+  const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+  const lists = [];
+  let out = '';
+  let para = [];
+  const flush = () => { if (para.length) out += `<p>${inline(para.join(' '))}</p>`; para = []; };
+  const close = (indent = -1) => {
+    while (lists.length && lists[lists.length - 1].indent > indent) out += `</li></${lists.pop().tag}>`;
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const t = line.trim();
+    let m;
+    if (t.startsWith('```')) {
+      flush(); close();
+      const code = [];
+      while (++i < lines.length && !lines[i].trim().startsWith('```')) code.push(lines[i]);
+      out += `<pre><code>${esc(code.join('\n'))}</code></pre>`;
+    } else if (!t) {
+      flush();
+    } else if ((m = /^(#{1,6})\s+(.*)$/.exec(t))) {
+      flush(); close();
+      out += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`;
+    } else if (/^([-*_])(\s*\1){2,}$/.test(t)) {
+      flush(); close();
+      out += '<hr>';
+    } else if (t.startsWith('>')) {
+      flush(); close();
+      const quoted = [];
+      for (; i < lines.length && lines[i].trim().startsWith('>'); i++) quoted.push(lines[i].trim().replace(/^>\s?/, ''));
+      i--;
+      out += `<blockquote>${md(quoted.join('\n'))}</blockquote>`;
+    } else if (t.startsWith('|') && /^\|?\s*:?-{3,}/.test((lines[i + 1] || '').trim())) {
+      flush(); close();
+      const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+      out += `<table><thead><tr>${cells(t).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+      for (i += 2; i < lines.length && lines[i].trim().startsWith('|'); i++) out += `<tr>${cells(lines[i]).map(c => `<td>${c}</td>`).join('')}</tr>`;
+      i--;
+      out += '</tbody></table>';
+    } else if ((m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(line))) {
+      flush();
+      const indent = m[1].length;
+      const tag = /\d/.test(m[2]) ? 'ol' : 'ul';
+      const task = /^\[([ xX])\]\s+(.*)$/.exec(m[3]);
+      const item = task
+        ? `<li class="task"><label><input type="checkbox"${task[1] === ' ' ? '' : ' checked'}${tasks ? ` data-line="${offset + i}"` : ' disabled'}><span>${inline(task[2])}</span></label>`
+        : `<li>${inline(m[3])}`;
+      close(indent);
+      const top = lists[lists.length - 1];
+      if (top && top.indent === indent && top.tag === tag) out += `</li>${item}`;
+      else {
+        if (top && top.indent === indent) out += `</li></${lists.pop().tag}>`;
+        lists.push({ indent, tag });
+        out += `<${tag}>${item}`;
+      }
+    } else if (lists.length && /^\s/.test(line)) {
+      out += ` ${inline(t)}`;
+    } else {
+      close();
+      para.push(t);
+    }
+  }
+  flush(); close();
+  return out;
+}
+
+/* ---------- Reading the plan ---------- */
+
+function sectionsOf(src) {
+  const doc = { title: '', meta: '', intro: '', secs: [] };
+  const intro = [];
+  let sec = null;
+  String(src || '').split('\n').forEach((line, i) => {
+    if (!doc.title && !sec && /^# /.test(line)) doc.title = line.slice(2).trim();
+    else if (/^## /.test(line)) doc.secs.push(sec = { name: line.slice(3).trim(), start: i + 1, body: [] });
+    else if (sec) sec.body.push(line);
+    else if (!doc.meta && /^> /.test(line)) doc.meta = line.slice(2).trim();
+    else intro.push(line);
+  });
+  doc.intro = intro.join('\n').trim();
+  doc.secs.forEach(s => { s.body = s.body.join('\n'); });
+  return doc;
+}
+const count = src => {
+  const boxes = String(src).match(/^\s*[-*+] \[[ xX]\]/gm) || [];
+  return { total: boxes.length, done: boxes.filter(b => /x\]$/i.test(b)).length };
+};
+const pct = c => (c.total ? Math.round((c.done / c.total) * 100) : 0);
+// A topic is done when every box under its "Done when" heading is ticked.
+const complete = t => {
+  const goal = sectionsOf(t.readme).secs.find(s => /^done when/i.test(s.name));
+  const c = count(goal ? goal.body : '');
+  return c.total > 0 && c.done === c.total;
+};
+// Notes minus headings with nothing under them, so an untouched template counts as empty.
+const trimEmpty = src => String(src).split(/^(?=#{1,6} )/m).filter(part => part.replace(/^#{1,6} .*$/m, '').trim()).join('').trim();
+const hasNotes = t => trimEmpty(t.notes) !== '';
+const col = n => { const k = ((n - 1) % 7) + 1; return `--c:var(--p${k})`; };
+
+// QUIZ.md: "### N. Question", optional text or code, options "- A) …", then the answer inside <details>.
+// An answer starting "**B.**" marks B as right; a question with no options is an explain-it question.
+function quizOf(src) {
+  return String(src || '').replace(/\r\n?/g, '\n').split(/^### /m).slice(1).map(block => {
+    const nl = block.indexOf('\n');
+    const body = nl < 0 ? '' : block.slice(nl + 1);
+    const details = /<details>\s*<summary>[\s\S]*?<\/summary>([\s\S]*?)<\/details>/i.exec(body);
+    const before = details ? body.slice(0, details.index) : body;
+    const answer = details ? details[1].trim() : '';
+    return {
+      head: (nl < 0 ? block : block.slice(0, nl)).replace(/^\d+[.)]\s*/, '').trim(),
+      prompt: before.replace(/^- [A-F]\) .*$/gm, '').trim(),
+      options: [...before.matchAll(/^- ([A-F])\) (.*)$/gm)].map(m => ({ key: m[1], text: m[2] })),
+      answer,
+      correct: (/^\*\*([A-F])\./.exec(answer) || [])[1] || null,
+    };
+  });
+}
+
+/* ---------- Saving ---------- */
+
+// Online (static host): each visitor's ticks and notes are kept in their own browser.
+const KEY = 'software-roadmap:v1';
+function stored() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.ticks && s.notes) return s;
+  } catch { /* nothing saved yet */ }
+  return { ticks: {}, notes: {} };
+}
+// A tick is stored as the text of its line, so it survives the plan gaining or reordering items.
+function saveLocal(path, text) {
+  const s = stored(), topic = path.slice(0, path.lastIndexOf('/'));
+  if (path.endsWith('/NOTES.md')) s.notes[topic] = text;
+  else s.ticks[topic] = [...text.matchAll(/^\s*[-*+] \[[xX]\] (.*)$/gm)].map(m => m[1].trim());
+  localStorage.setItem(KEY, JSON.stringify(s));
+}
+function applyLocal(d) {
+  const s = stored();
+  for (const p of d.phases) for (const t of p.topics) {
+    const ticked = new Set(s.ticks[t.path] || []);
+    t.readme = t.readme.replace(/^(\s*[-*+] )\[[ xX]\] (.*)$/gm, (_, lead, text) => `${lead}[${ticked.has(text.trim()) ? 'x' : ' '}] ${text}`);
+    if (typeof s.notes[t.path] === 'string') t.notes = s.notes[t.path];
+  }
+  return d;
+}
+function backup() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(stored(), null, 2)], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `roadmap-backup-${new Date().toISOString().slice(0, 10)}.json` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function restore(file) {
+  if (!file || !confirm('Replace the ticks and notes in this browser with the ones in this backup?')) return;
+  const mapOf = (o, ok) => !!o && typeof o === 'object' && !Array.isArray(o) && Object.values(o).every(ok);
+  try {
+    const s = JSON.parse(await file.text());
+    if (!mapOf(s.ticks, v => Array.isArray(v) && v.every(x => typeof x === 'string')) || !mapOf(s.notes, v => typeof v === 'string')) throw new Error('not a backup');
+    localStorage.setItem(KEY, JSON.stringify({ ticks: s.ticks, notes: s.notes }));
+  } catch {
+    toast("That file isn't a roadmap backup.");
+    return;
+  }
+  data = await load();
+  index();
+  route();
+  toast('Backup restored.');
+}
+
+async function put(path, text) {
+  if (hosted) return saveLocal(path, text);
+  const res = await fetch(`/api/file?path=${encodeURIComponent(path)}`, {
+    method: 'PUT', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: text,
+  });
+  if (!res.ok) throw new Error(await res.text());
+}
+// One write at a time, in order, so a slow save can never land after a newer one.
+const write = (path, text) => (chain = chain.catch(() => {}).then(() => put(path, text)));
+
+function setStatus(t, text, bad) {
+  const el = $('#status');
+  if (el && current === t) { el.textContent = text; el.classList.toggle('err', !!bad); }
+}
+function queueSave(t) {
+  pending = t;
+  setStatus(t, 'editing…');
+  clearTimeout(timer);
+  timer = setTimeout(saveNotes, 600);
+}
+function saveNotes() {
+  clearTimeout(timer);
+  const t = pending;
+  if (!t) return chain;
+  pending = null;
+  setStatus(t, 'saving…');
+  return write(`${t.path}/NOTES.md`, t.notes).then(
+    () => { if (!pending) setStatus(t, 'saved'); },
+    () => { pending = pending || t; setStatus(t, hosted ? 'not saved: this browser is blocking storage' : 'not saved: is the server running?', true); },
+  );
+}
+
+/* ---------- Views ---------- */
+
+function totals(topics) {
+  const c = { done: 0, total: 0, finished: 0, noted: 0 };
+  for (const t of topics) {
+    const k = count(t.readme);
+    c.done += k.done;
+    c.total += k.total;
+    if (complete(t)) c.finished++;
+    if (hasNotes(t)) c.noted++;
+  }
+  c.pct = pct(c);
+  return c;
+}
+const meter = (c, label) =>
+  `<div class="bar" role="progressbar" aria-label="${quote(esc(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(c)}"><i style="width:${pct(c)}%"></i></div>`;
+const phaseDone = ({ p, c }) => p.topics.length > 0 && c.finished === p.topics.length;
+const two = n => String(n).padStart(2, '0');
+
+function paintTop(tab) {
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  const c = totals(data.topics);
+  $('#overall').innerHTML = `<span class="items">${c.done}/${c.total}</span>${meter(c, 'Overall progress')}<b>${c.pct}%</b>`;
+}
+
+const ROAD = 'M24 246 C 90 252 96 194 160 190 S 236 150 236 118 S 300 72 368 78';
+
+function home(from) {
+  current = null;
+  paintTop('roadmap');
+  const r = data.root, all = totals(data.topics), n = data.topics.length;
+  const phases = data.phases.map(p => ({ p, c: totals(p.topics) }));
+  const summary = `Progress by phase: ${phases.map(({ p, c }) => `${p.title} ${c.pct}%`).join(', ')}`;
+  main.innerHTML = `
+    <section class="hero">
+      <div>
+        <span class="tag">${data.phases.length} phases · ${n} topics · ${all.total} boxes to tick</span>
+        <h1>${esc(r.title).replace(/(\S+)$/, '<span class="hl">$1</span>')}</h1>
+        <p class="lede">${inline(r.lede)}</p>
+        <div class="stats">
+          <div class="card stat"><span>topics done</span><b>${all.finished}<small> / ${n}</small></b></div>
+          <div class="card stat"><span>boxes ticked</span><b>${all.pct}<small>%</small></b></div>
+          <div class="card stat"><span>topics with notes</span><b>${all.noted}<small> / ${n}</small></b></div>
+        </div>
+        ${hosted ? `<div class="local">
+          <span>Your ticks and notes are saved in this browser only. Clearing site data deletes them, so keep a backup.</span>
+          <button type="button" class="mini" id="backup">download backup</button>
+          <button type="button" class="mini" id="restore-btn">restore backup</button>
+          <input type="file" id="restore" accept=".json,application/json" hidden>
+        </div>` : ''}
+      </div>
+      <svg class="map" viewBox="0 0 400 280" aria-hidden="true">
+        <path d="${ROAD}" fill="none" stroke="#141414" stroke-width="26" stroke-linecap="round"/>
+        <path id="road" d="${ROAD}" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+        <path d="${ROAD}" fill="none" stroke="#141414" stroke-width="2.5" stroke-dasharray="7 9" stroke-linecap="round" opacity=".5"/>
+        <g id="stops"></g>
+      </svg>
+    </section>
+    <section class="journey">
+      <div class="segbar" role="img" aria-label="${quote(esc(summary))}">${phases.map(({ p, c }) =>
+        `<span style="${col(p.n)};flex:${c.total || 1}" title="${quote(esc(`Phase ${p.n} · ${p.title}: ${c.done} of ${c.total} ticked (${c.pct}%)`))}"><i style="width:${c.pct}%"></i></span>`).join('')}</div>
+      <ul class="legend">${data.phases.map(p => `<li style="${col(p.n)}">${p.n}. ${esc(p.title)}</li>`).join('')}</ul>
+      <details class="card manual"><summary>How this roadmap works</summary><div class="md">${md(r.rest)}</div></details>
+    </section>
+    <ol class="path">${phases.map(phaseCard).join('')}</ol>`;
+  placeStops(phases);
+  const row = from && main.querySelector(`a[href="#/t/${from.path}"]`);
+  if (row) row.scrollIntoView({ block: 'center' }); else scrollTo(0, 0);
+}
+
+// One stop per phase along the road, a flag at the end, and a "you" pin over the first unfinished phase.
+function placeStops(phases) {
+  const road = $('#road');
+  const len = road.getTotalLength(), end = road.getPointAtLength(len);
+  const here = phases.findIndex(ph => !phaseDone(ph));
+  $('#stops').innerHTML = phases.map((ph, i) => {
+    const pt = road.getPointAtLength((len * (i + 0.5)) / phases.length);
+    return `<g transform="translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})" style="${col(ph.p.n)}">
+      ${i === here ? '<g class="pin"><path d="M0 -19 L-9 -34 H9 Z" fill="#141414"/><text class="you" y="-40" text-anchor="middle">you</text></g>' : ''}
+      <circle r="15" stroke="#141414" stroke-width="2.5" style="fill:var(--c)"/>
+      <text dy="5" text-anchor="middle">${phaseDone(ph) ? '✓' : ph.p.n}</text>
+    </g>`;
+  }).join('') + `<g transform="translate(${end.x.toFixed(1)} ${end.y.toFixed(1)})">
+      <path d="M0 0 V-40" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+      <path d="M0 -40 H26 L19 -32 L26 -24 H0 Z" fill="#ffe45c" stroke="#141414" stroke-width="2" stroke-linejoin="round"/>
+    </g>`;
+}
+
+function phaseCard(ph) {
+  const { p, c } = ph, done = phaseDone(ph);
+  return `
+    <li class="phase" style="${col(p.n)}">
+      <div class="node${done ? ' done' : ''}" aria-hidden="true">${done ? '✓' : p.n}</div>
+      <article class="card phase-card">
+        <header class="band">
+          <div><span class="tag">phase ${two(p.n)}${p.doc.meta ? ` · ${esc(p.doc.meta.toLowerCase())}` : ''}</span><h2>${esc(p.title)}</h2></div>
+          <span class="pct">${c.pct}%</span>
+        </header>
+        <div class="phase-body">
+          <p>${inline(p.summary)}</p>
+          ${meter(c, `${p.title} progress`)}
+          <ul class="topics">${p.topics.map(topicRow).join('')}</ul>
+        </div>
+      </article>
+    </li>`;
+}
+
+function topicRow(t) {
+  const c = count(t.readme);
+  return `<li><a href="#/t/${t.path}" style="--v:${pct(c)}">
+    <span class="num">${two(t.n)}</span>
+    <span class="tt">${esc(t.title)}</span>
+    ${hasNotes(t) ? '<span class="sticker notes">✎ notes</span>' : ''}
+    ${complete(t) ? '<span class="sticker done">✓ done</span>' : `<span class="tf">${c.done}/${c.total}</span>`}
+  </a></li>`;
+}
+
+function quizCard() {
+  const picks = quiz.filter(q => q.options.length).length;
+  return `
+    <section class="card sec quiz" id="quiz">
+      <h2>Quiz</h2>
+      <p class="quiz-meta" id="score">${picks} to pick · ${quiz.length - picks} to explain out loud</p>
+      <ol class="qs">${quiz.map((q, i) => `
+        <li class="q" data-q="${i}">
+          <p class="q-head"><span>${inline(q.head)}</span></p>
+          ${q.prompt ? `<div class="md">${md(q.prompt)}</div>` : ''}
+          ${q.options.length
+            ? `<div class="opts">${q.options.map(o => `<button type="button" class="opt" data-k="${o.key}"><b>${o.key}</b><span>${inline(o.text)}</span></button>`).join('')}</div>`
+            : '<button type="button" class="mini reveal">say it out loud, then show the answer</button>'}
+          <div class="md answer" hidden>${md(q.answer)}</div>
+        </li>`).join('')}
+      </ol>
+    </section>`;
+}
+
+function topic(t) {
+  current = t;
+  quiz = quizOf(t.quiz);
+  tally = { answered: 0, right: 0 };
+  const p = t.phase, d = sectionsOf(t.readme), i = data.topics.indexOf(t);
+  const prev = data.topics[i - 1], next = data.topics[i + 1];
+  const cards = d.secs.map(s => `
+    <section class="card sec${/^done when/i.test(s.name) ? ' goal' : /^resources/i.test(s.name) ? ' res' : ''}">
+      <h2>${esc(s.name)}</h2>
+      <div class="md">${md(s.body, { offset: s.start, tasks: true })}</div>
+    </section>`);
+  if (quiz.length) {
+    const goal = d.secs.findIndex(s => /^done when/i.test(s.name));
+    cards.splice(goal < 0 ? cards.length : goal, 0, quizCard());
+  }
+  main.innerHTML = `
+    <article style="${col(p.n)}">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">roadmap</a><span aria-hidden="true">/</span><span>phase ${p.n}: ${esc(p.title.toLowerCase())}</span></nav>
+      <header class="card topic-head">
+        <div class="tags"><span class="tag">topic ${t.n} of ${p.topics.length}</span>${d.meta ? `<span class="tag">${esc(d.meta.toLowerCase())}</span>` : ''}</div>
+        <h1>${esc(d.title || t.title)}</h1>
+        ${d.intro ? `<div class="md intro">${md(d.intro)}</div>` : ''}
+        <div class="progress" id="progress"></div>
+        <nav class="siblings" aria-label="Topics in this phase">${p.topics.map(s =>
+          `<a href="#/t/${s.path}"${s === t ? ' class="on" aria-current="page"' : ''}>${s.n}. ${esc(s.title)}</a>`).join('')}</nav>
+      </header>
+      <div class="topic-grid">
+        <div class="sections">${cards.join('')}</div>
+        <aside class="notes" aria-label="Notes">
+          <div class="notes-head">
+            <h2>Notes</h2>
+            <div class="seg" role="group" aria-label="Notes view"><button type="button" data-mode="write" aria-pressed="true">write</button><button type="button" data-mode="preview" aria-pressed="false">preview</button></div>
+            <span class="status" id="status" role="status">saved</span>
+          </div>
+          <textarea id="notes" spellcheck="true" aria-label="${quote(esc(`Notes for ${t.title}`))}" placeholder="What you learned, in your own words. Markdown works, and it saves as you type."></textarea>
+          <div class="md preview" id="preview" hidden></div>
+          <div class="file">${hosted ? 'saved in this browser only' : `${esc(t.path)}/NOTES.md`}</div>
+        </aside>
+      </div>
+      <nav class="pager" aria-label="Previous and next topic">
+        ${prev ? `<a class="card lift" href="#/t/${prev.path}" style="${col(prev.phase.n)}"><small>← previous</small>${esc(prev.title)}</a>` : '<span></span>'}
+        ${next ? `<a class="card lift next" href="#/t/${next.path}" style="${col(next.phase.n)}"><small>next →</small>${esc(next.title)}</a>` : ''}
+      </nav>
+    </article>`;
+  paintProgress(t);
+  const ta = $('#notes'), pv = $('#preview');
+  ta.value = t.notes;
+  ta.addEventListener('input', () => { t.notes = ta.value; queueSave(t); });
+  main.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    const preview = b.dataset.mode === 'preview';
+    main.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    ta.hidden = preview;
+    pv.hidden = !preview;
+    if (preview) pv.innerHTML = trimEmpty(t.notes) ? md(t.notes) : '<p class="file">Nothing written yet.</p>';
+  }));
+  scrollTo(0, 0);
+}
+
+function paintProgress(t) {
+  const c = count(t.readme);
+  $('#progress').innerHTML = `${meter(c, 'Topic progress')}<span>${c.done}/${c.total} ticked</span>${complete(t) ? '<span class="sticker done">✓ done</span>' : ''}`;
+  paintTop('roadmap');
+}
+
+function revision() {
+  current = null;
+  paintTop('revision');
+  main.innerHTML = `
+    <section class="page-head">
+      <span class="tag">revision</span>
+      <h1>Your <span class="hl">notes</span>, topic by topic</h1>
+      <p class="lede">Everything you've written, in roadmap order. Search to find a concept fast.</p>
+      <input class="search" id="q" type="search" placeholder="search notes and topic titles" aria-label="Search notes and topic titles">
+      <p class="count" id="count"></p>
+    </section>
+    <div id="rev"></div>`;
+  const q = $('#q'), out = $('#rev');
+  const paint = () => {
+    const term = q.value.trim().toLowerCase();
+    const noted = data.topics.filter(hasNotes);
+    const hits = noted.filter(t => !term || `${t.title}\n${t.notes}`.toLowerCase().includes(term));
+    $('#count').textContent = noted.length ? `${hits.length} of ${noted.length} topics with notes` : '';
+    if (!noted.length) {
+      out.innerHTML = `<div class="card empty"><h2>Nothing here yet</h2><p>Write on any topic's sticky note and it lands here, ready for revision.</p><a class="btn lift" href="#/">open the roadmap</a></div>`;
+      return;
+    }
+    out.innerHTML = hits.length ? data.phases.map(p => {
+      const items = hits.filter(t => t.phase === p);
+      return items.length ? `
+        <section class="rev-phase" style="${col(p.n)}">
+          <h2><span class="num">${two(p.n)}</span>${esc(p.title)}</h2>
+          ${items.map(t => `
+            <article class="card rev-card">
+              <header class="band"><h3>${esc(t.title)}</h3><a class="mini" href="#/t/${t.path}">open →</a></header>
+              <div class="md">${md(trimEmpty(t.notes))}</div>
+            </article>`).join('')}
+        </section>` : '';
+    }).join('') : `<p class="empty">Nothing matches “${esc(q.value)}”.</p>`;
+  };
+  q.addEventListener('input', paint);
+  paint();
+  scrollTo(0, 0);
+}
+
+function toast(text) {
+  const el = $('#toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+/* ---------- Wiring ---------- */
+
+function route() {
+  saveNotes();
+  const from = current, hash = decodeURIComponent(location.hash.slice(1));
+  if (hash === '/revision') return revision();
+  const t = hash.startsWith('/t/') && data.topics.find(x => x.path === hash.slice(3));
+  return t ? topic(t) : home(from);
+}
+
+function index() {
+  data.topics = [];
+  data.phases.forEach((p, i) => {
+    p.n = i + 1;
+    p.doc = sectionsOf(p.readme);
+    p.title = p.doc.title || p.path;
+    p.summary = p.doc.intro.split(/\n\s*\n/)[0] || '';
+    p.topics.forEach((t, j) => {
+      Object.assign(t, { n: j + 1, phase: p, title: sectionsOf(t.readme).title || t.path });
+      data.topics.push(t);
+    });
+  });
+  const src = data.readme || '';
+  const title = (/^# (.+)$/m.exec(src) || [, 'Roadmap'])[1].trim();
+  const [lede = '', ...rest] = src.replace(/^[\s\S]*?^# .+$/m, '').trim().split(/\n\s*\n/);
+  data.root = { title, lede, rest: rest.join('\n\n') };
+  document.title = title;
+  $('#brand').textContent = title;
+}
+
+// Run locally, the server reads and writes the repository files. Online there is no server: the plan
+// comes from the roadmap.json that `node app/server.js --build` wrote, and progress from this browser.
+async function load() {
+  try {
+    const res = await fetch('/api/roadmap', { cache: 'no-store' });
+    if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
+      hosted = false;
+      return await res.json();
+    }
+  } catch { /* no local server */ }
+  const res = await fetch('roadmap.json', { cache: 'no-store' });
+  if (!res.ok) throw new Error(res.statusText);
+  hosted = true;
+  return applyLocal(await res.json());
+}
+
+// Pick up edits made outside the app (say, a NOTES.md changed in an editor) when the window regains focus.
+const signature = d => d.readme + d.phases.map(p => p.readme + p.topics.map(t => t.readme + t.notes + t.quiz).join('\u0001')).join('\u0002');
+async function refresh() {
+  if (!data || pending) return;
+  await chain.catch(() => {});
+  let fresh;
+  try { fresh = await load(); } catch { return; }
+  if (pending || signature(fresh) === signature(data)) return;
+  const y = scrollY;
+  data = fresh;
+  index();
+  current = null;
+  route();
+  scrollTo(0, y);
+}
+
+main.addEventListener('change', e => {
+  if (e.target.id === 'restore') {
+    restore(e.target.files[0]);
+    e.target.value = '';
+    return;
+  }
+  const box = e.target;
+  if (!current || !box.matches('input[data-line]')) return;
+  const t = current, before = t.readme, lines = before.split('\n'), n = Number(box.dataset.line);
+  lines[n] = lines[n].replace(/\[[ xX]\]/, box.checked ? '[x]' : '[ ]');
+  t.readme = lines.join('\n');
+  paintProgress(t);
+  write(`${t.path}/README.md`, t.readme).catch(() => {
+    t.readme = before;
+    box.checked = !box.checked;
+    if (current === t) paintProgress(t);
+    toast(hosted ? "That tick wasn't saved: this browser is blocking storage." : 'That tick was not saved. Is the server still running?');
+  });
+});
+
+main.addEventListener('click', e => {
+  const btn = e.target.closest('.opt, .reveal, #quiz-again, #backup, #restore-btn');
+  if (!btn) return;
+  if (btn.id === 'backup') return backup();
+  if (btn.id === 'restore-btn') return $('#restore').click();
+  if (btn.id === 'quiz-again') {
+    tally = { answered: 0, right: 0 };
+    $('#quiz').outerHTML = quizCard();
+    return;
+  }
+  const li = btn.closest('.q'), q = quiz[Number(li.dataset.q)], answer = li.querySelector('.answer');
+  answer.hidden = false;
+  if (btn.classList.contains('reveal')) { btn.remove(); return; }
+  const right = btn.dataset.k === q.correct;
+  li.querySelectorAll('.opt').forEach(o => {
+    o.disabled = true;
+    if (o.dataset.k === q.correct) {
+      o.classList.add('right');
+      o.insertAdjacentHTML('beforeend', '<em class="mark">✓ answer</em>');
+    }
+  });
+  if (!right) {
+    btn.classList.add('wrong');
+    btn.insertAdjacentHTML('beforeend', '<em class="mark">✗ your pick</em>');
+  }
+  tally.answered++;
+  if (right) tally.right++;
+  const picks = quiz.filter(x => x.options.length).length;
+  $('#score').innerHTML = tally.answered < picks
+    ? `${tally.right} of ${tally.answered} right · ${picks - tally.answered} to go`
+    : `${tally.right} of ${picks} right <button type="button" class="mini" id="quiz-again">try again</button>`;
+});
+
+addEventListener('hashchange', route);
+addEventListener('focus', refresh);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNotes(); }
+});
+addEventListener('beforeunload', e => {
+  if (pending) { saveNotes(); e.preventDefault(); e.returnValue = ''; }
+});
+
+load().then(d => { data = d; index(); route(); }, () => {
+  main.innerHTML = `<div class="card empty"><h2>Couldn't load the roadmap</h2><p>On your machine, run <code>node app/server.js</code> from the repository folder and open <code>http://127.0.0.1:4321</code>. Online, the build step must have produced <code>roadmap.json</code>.</p></div>`;
+});
+</script>
+</body>
+</html>
